@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.1.1](https://github.com/panelarr/meta-mangabaka/compare/v0.1.0...v0.1.1) (2026-12-25)
+
+
+### Bug Fixes
+
+* **deps:** build against current meta and bump Go to 1.27.5 ([dedb95c](https://github.com/panelarr/meta-mangabaka/commit/dedb95c3661676048dc0d5294e68825d8fd92063))
+* **deps:** build against current meta and bump Go to 1.27.5 ([5482b40](https://github.com/panelarr/meta-mangabaka/commit/5482b409e2818971b0d9753482e0c66b536eaf66))
+
 ## 0.1.0 (2026-11-09)
 
 
