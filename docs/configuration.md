@@ -42,4 +42,6 @@ The plugin suggests running the dump sync daily at 03:00 (`0 3 * * *`). MangaBak
 
 The plugin declares meta's `network_profile` common service. meta hands it the network profile in effect for the `mangabaka` provider (configured in meta's admin: proxy or VPN container, challenge solver, rate limit, user agent, headers, timeouts), and every dump download and API call follows it. Without a profile the plugin connects directly with its own user agent.
 
+The plugin keeps the profile and its settings in memory, so a restarted plugin has neither until meta sends them again. Its `Health` answer carries an ID that changes with every start, and meta names that ID on its calls: a restarted plugin refuses them, without making any request, until meta has set it up again ([restarts and instances](https://github.com/panelarr/meta/blob/main/docs/protocol.md#restarts-and-instances)). meta does this by itself and repeats the refused call. Run one copy of the plugin per address.
+
 The plugin's own limits for MangaBaka's API still apply inside any profile: a profile can make the plugin slower, never faster than MangaBaka allows.
