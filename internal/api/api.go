@@ -26,8 +26,9 @@ import (
 	"github.com/panelarr/meta/sdk/httpx"
 )
 
-// DefaultBaseURL is MangaBaka's API.
-const DefaultBaseURL = "https://api.mangabaka.org"
+// DefaultBaseURL is MangaBaka's API. It is a variable so that a test build
+// can point it elsewhere.
+var DefaultBaseURL = "https://api.mangabaka.org"
 
 // Published limits, per IP: searches 30 a minute, other requests 180 a
 // minute.

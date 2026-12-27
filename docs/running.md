@@ -53,4 +53,5 @@ Point meta at the binary (`providers[].managed.path`). meta starts it, checks it
 
 - **Image:** pull the new tag and recreate the container with the same `/data` volume. The downloaded dump is reused if it is still current.
 - **Binary:** replace it and restart (standalone), or restart meta (managed).
+- **After a restart** meta sends the settings and the network profile again before the plugin does any work; see [network profile](configuration.md#network-profile).
 - The plugin keeps no state besides the download directory; meta stores everything it ingests and resumes from its own cursors.

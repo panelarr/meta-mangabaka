@@ -23,7 +23,7 @@ import (
 )
 
 // DefaultBaseURL is where MangaBaka publishes its dumps.
-const DefaultBaseURL = "https://api.mangabaka.org/v1/database"
+var DefaultBaseURL = "https://api.mangabaka.org/v1/database"
 
 // Variants of the dump.
 const (
