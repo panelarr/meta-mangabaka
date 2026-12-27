@@ -15,7 +15,7 @@ import (
 )
 
 // DefaultAPIURL is MangaBaka's API.
-const DefaultAPIURL = api.DefaultBaseURL
+var DefaultAPIURL = api.DefaultBaseURL
 
 // Settings are the plugin's settings. meta stores them and sends them with
 // SetSettings.

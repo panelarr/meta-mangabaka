@@ -60,15 +60,11 @@ func freeAddr(t *testing.T) string {
 }
 
 // startPlugin runs the binary standalone on addr, waits until it answers and
-// returns its instance ID and a function that stops it. trap takes whatever
-// the process sends out without a network profile: a plugin that has just
-// started has the default settings, which point at the real MangaBaka.
-func startPlugin(t *testing.T, bin, addr, trap string, c client.Client) (id string, stop func()) {
+// returns its instance ID and a function that stops it.
+func startPlugin(t *testing.T, bin, addr string, c client.Client) (id string, stop func()) {
 	t.Helper()
 	cmd := exec.Command(bin, "--listen", addr)
-	cmd.Env = append(cmd.Environ(),
-		"HTTP_PROXY="+trap, "HTTPS_PROXY="+trap, "NO_PROXY=",
-		"MANGABAKA_DOWNLOAD_DIR="+t.TempDir())
+	cmd.Env = append(cmd.Environ(), "MANGABAKA_DOWNLOAD_DIR="+t.TempDir())
 	cmd.Stderr = os.Stderr
 	if err := cmd.Start(); err != nil {
 		t.Fatal(err)
@@ -119,15 +115,21 @@ func syncDump(ctx context.Context, c client.Client) error {
 // must refuse calls meant for the old one and do nothing until the host has
 // set it up again.
 func TestRestartedPluginGetsItsProfileBeforeItWorks(t *testing.T) {
-	bin := build(t)
-	apiSrv, dumpSrv := fixture.NewAPIServer(t), fixture.NewServer(t)
-	proxy, carried := countingProxy(t)
+	// A plugin that has just started has the default settings, which point at
+	// MangaBaka. This build's defaults point at a trap instead: whatever it
+	// sends there left without a profile, and nothing leaves this machine. A
+	// direct request to the fixtures shows as one the proxy didn't carry.
 	var strayed atomic.Int64
 	trap := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
 		strayed.Add(1)
 		w.WriteHeader(http.StatusBadGateway)
 	}))
 	t.Cleanup(trap.Close)
+	const module = "github.com/panelarr/meta-mangabaka/internal/"
+	bin := build(t, "-ldflags",
+		"-X "+module+"api.DefaultBaseURL="+trap.URL+" -X "+module+"dump.DefaultBaseURL="+trap.URL+"/v1/database")
+	apiSrv, dumpSrv := fixture.NewAPIServer(t), fixture.NewServer(t)
+	proxy, carried := countingProxy(t)
 
 	settings, err := structpb.NewStruct(map[string]any{"api_url": apiSrv.URL, "dump_url": dumpSrv.BaseURL()})
 	if err != nil {
@@ -165,7 +167,7 @@ func TestRestartedPluginGetsItsProfileBeforeItWorks(t *testing.T) {
 		}
 	}
 
-	first, stop := startPlugin(t, bin, addr, trap.URL, c)
+	first, stop := startPlugin(t, bin, addr, c)
 	firstCtx := setUp(first)
 	if err := get(firstCtx); err != nil {
 		t.Fatal(err)
@@ -177,7 +179,7 @@ func TestRestartedPluginGetsItsProfileBeforeItWorks(t *testing.T) {
 	}
 
 	stop()
-	second, _ := startPlugin(t, bin, addr, trap.URL, c)
+	second, _ := startPlugin(t, bin, addr, c)
 	if second == first {
 		t.Fatalf("the instance ID stayed %q across a restart", first)
 	}
